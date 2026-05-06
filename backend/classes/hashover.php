@@ -144,6 +144,9 @@ class HashOver
 		// Read all comments
 		$this->rawComments = $this->thread->read ();
 
+		// Load current thread open/closed state
+		$this->setup->threadClosed = $this->thread->isClosed ();
+
 		// Generate comment count
 		$this->commentCount = $this->getCommentCount ();
 	}

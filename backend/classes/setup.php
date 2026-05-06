@@ -34,6 +34,7 @@ class Setup extends Settings
 	public $threadQueries;
 	public $threadPath;
 	public $threadName = '';
+	public $threadClosed = false;
 	public $pageURL = '';
 	public $pageTitle = '';
 	public $instanceNumber = 1;

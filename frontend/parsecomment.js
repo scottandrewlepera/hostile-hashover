@@ -276,16 +276,18 @@ HashOverConstructor.prototype.parseComment = function (comment, parent, collapse
 			}
 		);
 
-		// Add "Reply" hyperlink to template
-		template['reply-link'] = this.strings.parseTemplate (
-			this.ui['reply-link'], {
-				hashover: prefix,
-				href: comment.url || this.instance['file-path'],
-				permalink: commentKey,
-				class: replyClass,
-				title: replyTitle
-			}
-		);
+		// Add "Reply" hyperlink to template when posting is allowed
+		if (this.setup['user-can-post'] === true) {
+			template['reply-link'] = this.strings.parseTemplate (
+				this.ui['reply-link'], {
+					hashover: prefix,
+					href: comment.url || this.instance['file-path'],
+					permalink: commentKey,
+					class: replyClass,
+					title: replyTitle
+				}
+			);
+		}
 
 		// Add reply count to template
 		if (comment.replies !== undefined) {

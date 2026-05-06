@@ -73,6 +73,20 @@ try {
 		$hashover->setup->setWebsite ($website);
 	}
 
+	// Handle thread close/reopen actions
+	$thread_action = $hashover->setup->getRequest ('thread-action');
+	$thread_name = $hashover->setup->getRequest ('thread-name');
+
+	if (!empty ($thread_action) and !empty ($thread_name)) {
+		$hashover->setup->setThreadName ($thread_name);
+		$hashover->resetThread ();
+
+		$closed = ($thread_action === 'close');
+		$hashover->thread->setClosed ($closed);
+
+		redirect ('./?website=' . urlencode ($website) . '&status=success');
+	}
+
 	// Attempt to get array of comment threads
 	// threads = a page with comments (sans the actual comments)
 	$threads = $hashover->thread->queryThreads ();
@@ -96,7 +110,6 @@ try {
 
 	// Run through comment threads
 	foreach ($threads as $thread) {
-
 		$hashover->setup->setThreadName ($thread);
 		$hashover->resetThread ();
 		$hashover->initiate ();
@@ -134,8 +147,49 @@ try {
 			'innerHTML' => 'Moderate'
 		)));
 
+		$state_label = $hashover->setup->threadClosed
+			? (Misc::getArrayItem ($hashover->locale->text, 'closed') ?: 'Closed')
+			: (Misc::getArrayItem ($hashover->locale->text, 'open') ?: 'Open');
+
+		$toggle_label = $hashover->setup->threadClosed
+			? (Misc::getArrayItem ($hashover->locale->text, 'reopen-comments') ?: 'Reopen comments')
+			: (Misc::getArrayItem ($hashover->locale->text, 'close-comments') ?: 'Close comments');
+
+		$toggle_action = $hashover->setup->threadClosed ? 'open' : 'close';
+
+		$toggle_form = new HTMLTag ('form', array (
+			'method' => 'post',
+			'style' => 'display: inline-block; margin-left: 0.5rem;'
+		));
+
+		$toggle_form->appendChild (new HTMLTag ('input', array (
+			'type' => 'hidden',
+			'name' => 'website',
+			'value' => $website
+		), false, true));
+
+		$toggle_form->appendChild (new HTMLTag ('input', array (
+			'type' => 'hidden',
+			'name' => 'thread-name',
+			'value' => $thread
+		), false, true));
+
+		$toggle_form->appendChild (new HTMLTag ('input', array (
+			'type' => 'hidden',
+			'name' => 'thread-action',
+			'value' => $toggle_action
+		), false, true));
+
+		$toggle_form->appendChild (new HTMLTag ('button', array (
+			'type' => 'submit',
+			'class' => 'hashover-moderate-button',
+			'innerHTML' => $toggle_label
+		), false));
+
+		$div->appendChild ($toggle_form);
+
 		$div->appendChild( new HTMLTag ('span', array(
-			'innerHTML' => $hashover->thread->pendingCount . ' pending | ' . $hashover->getCommentCount() . ' total'
+			'innerHTML' => $state_label . ' | ' . $hashover->thread->pendingCount . ' pending | ' . $hashover->getCommentCount() . ' total'
 		)));
 
 		// And row div to table body
