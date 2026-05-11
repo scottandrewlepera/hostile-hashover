@@ -68,6 +68,10 @@ class PHPMode
 
 	protected function replyCheck ($permalink)
 	{
+		if ($this->ui->userCanPostToThread () !== true) {
+			return;
+		}
+
 		if (empty ($_GET['hashover-reply'])) {
 			return;
 		}
@@ -371,20 +375,21 @@ class PHPMode
 			// Add date permalink hyperlink to template
 			$template['date'] = $this->ui->dateLink ($this->setup->filePath, $first_instance, $comment['date-time'], $comment['date']);
 
-			// Add "Reply" hyperlink to template
-			if (!empty ($_GET['hashover-reply']) and $_GET['hashover-reply'] === $permalink) {
-				$template['reply-link'] = $this->ui->cancelLink ($first_instance, 'reply', $reply_class);
-			} else {
-				$template['reply-link'] = $this->ui->formLink ($this->setup->filePath, 'reply', $permalink, $reply_class, $reply_title);
+			// Add "Reply" hyperlink and form HTML when posting is allowed
+			if ($this->ui->userCanPostToThread () === true) {
+				if (!empty ($_GET['hashover-reply']) and $_GET['hashover-reply'] === $permalink) {
+					$template['reply-link'] = $this->ui->cancelLink ($first_instance, 'reply', $reply_class);
+				} else {
+					$template['reply-link'] = $this->ui->formLink ($this->setup->filePath, 'reply', $permalink, $reply_class, $reply_title);
+				}
+
+				$template['reply-form'] = $this->replyCheck ($permalink);
 			}
 
 			// Add edit form HTML to template
 			if (isset ($comment['editable'])) {
 				$template['edit-form'] = $this->editCheck ($comment);
 			}
-
-			// Add reply form HTML to template
-			$template['reply-form'] = $this->replyCheck ($permalink);
 
 			// Add reply count to template
 			if (!empty ($comment['replies'])) {

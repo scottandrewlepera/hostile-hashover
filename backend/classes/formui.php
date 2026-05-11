@@ -532,6 +532,32 @@ class FormUI
 		return false;
 	}
 
+	protected function threadIsClosed ()
+	{
+		return ($this->setup->threadClosed === true);
+	}
+
+	public function userCanPostToThread ()
+	{
+		if ($this->commentsShouldBeClosed() === true) {
+			return false;
+		}
+
+		if ($this->threadIsClosed() === true
+		    and $this->login->userIsAdmin !== true)
+		{
+			return false;
+		}
+
+		return true;
+	}
+
+	public function threadClosedMessage ()
+	{
+		return Misc::getArrayItem ($this->locale->text, 'comments-closed')
+			?: 'Comments are closed.';
+	}
+
 	// Creates the main HashOver element
 	protected function createMainElement ()
 	{
@@ -623,7 +649,7 @@ class FormUI
 		));
 
 		// Add "Post Comment" element to primary form wrapper
-		if ($this->commentsShouldBeClosed() === false) {
+		if ($this->userCanPostToThread() === true) {
 			$form_section->appendChild ($post_title);
 		}
 
@@ -938,10 +964,10 @@ class FormUI
 		$main_form->appendChild ($main_form_footer);
 
 		// Add main form element to primary form wrapper
-		if ($this->commentsShouldBeClosed() === true) {
+		if ($this->userCanPostToThread() !== true) {
 			$comments_closed_message = new HTMLTag ('p', array(
 				'class' => 'hashover-comments-closed-message',
-				'innerHTML' => 'Comments are closed.'
+				'innerHTML' => $this->threadClosedMessage ()
 			));
 			$form_section->appendChild ($comments_closed_message);
 		} else {

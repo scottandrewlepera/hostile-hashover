@@ -1,6 +1,10 @@
 // Displays reply form (replytocomment.js)
 HashOver.prototype.replyToComment = function (permalink)
 {
+	if (this.setup['user-can-post'] !== true) {
+		return false;
+	}
+
 	// Reference to this object
 	var hashover = this;
 

@@ -59,6 +59,53 @@ class Thread
 		}
 	}
 
+	// Normalizes thread state metadata across file and SQL storage
+	protected function getThreadState ($thread = 'auto')
+	{
+		$state = $this->data->readMeta ('thread-state', $thread);
+
+		if ($state === false) {
+			return array ();
+		}
+
+		if (isset ($state[0]) and is_array ($state[0])) {
+			return $state[0];
+		}
+
+		return is_array ($state) ? $state : array ();
+	}
+
+	// Returns whether a thread is closed to non-admin posting
+	public function isClosed ($thread = 'auto')
+	{
+		$state = $this->getThreadState ($thread);
+
+		if (!array_key_exists ('closed', $state)) {
+			return false;
+		}
+
+		$closed = $state['closed'];
+
+		return ($closed === true
+			or $closed === 1
+			or $closed === '1'
+			or $closed === 'true');
+	}
+
+	// Saves thread closed/open state metadata
+	public function setClosed ($closed, $thread = 'auto')
+	{
+		$this->data->saveMeta ('thread-state', array (
+			'closed' => $closed ? 1 : 0
+		), $thread);
+
+		if ($thread === 'auto' or $thread === $this->setup->threadName) {
+			$this->setup->threadClosed = ($closed === true);
+		}
+
+		return true;
+	}
+
 	// Counts a comment
 	public function countComment ($comment)
 	{

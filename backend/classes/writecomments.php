@@ -853,6 +853,16 @@ class WriteComments extends Secrets
 		// Check login requirements
 		$this->login->checkRequirements ('You must be logged in to comment!');
 
+		// Closed threads still allow admins to continue moderation work
+		if ($this->thread->isClosed () === true
+		    and $this->login->verifyAdmin ($this->password) !== true)
+		{
+			throw new \Exception (
+				Misc::getArrayItem ($this->locale->text, 'comments-closed')
+					?: 'Comments are closed.'
+			);
+		}
+
 		// Test for necessary comment data
 		$this->setupCommentData ();
 

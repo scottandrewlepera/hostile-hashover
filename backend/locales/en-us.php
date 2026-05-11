@@ -131,6 +131,11 @@ $locale = array (
 	'sent-by'		=> 'This e-mail was sent by %s via HashOver.',
 	'enabled'		=> 'Enabled',
 	'disabled'		=> 'Disabled',
+	'open'			=> 'Open',
+	'closed'		=> 'Closed',
+	'comments-closed'	=> 'Comments are closed.',
+	'close-comments'	=> 'Close comments',
+	'reopen-comments'	=> 'Reopen comments',
 
 	'source-code-sub'	=> 'HashOver server-side source code viewer',
 	'type'			=> 'Type',
